@@ -1,24 +1,12 @@
-const CACHE = 'beyond-failure-v5';
+const CACHE = 'beyond-failure-v4';
 const ASSETS = [
   './index.html',
   './manifest.json'
 ];
-// Optional files: cached if present, never block install if one is missing
-const OPTIONAL_ASSETS = [
-  './logo-splash.png',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png',
-  './favicon.png'
-];
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(async c => {
-      await c.addAll(ASSETS);
-      await Promise.all(OPTIONAL_ASSETS.map(url => c.add(url).catch(() => {})));
-    })
+    caches.open(CACHE).then(c => c.addAll(ASSETS))
   );
   self.skipWaiting();
 });
@@ -35,7 +23,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   // Never cache Google APIs, Sheets, Scripts
   if (
-    e.request.method !== 'GET' ||
     e.request.url.includes('googleapis') ||
     e.request.url.includes('gviz') ||
     e.request.url.includes('script.google') ||
