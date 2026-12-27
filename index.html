@@ -3255,7 +3255,7 @@ function loadUser() {
     try {
       const u = JSON.parse(saved);
       // Purane login wale ko ek baar Google se login karna hoga
-      if (u.google || !googleReady()) {
+      if ((u.google && u.phone && u.name) || !googleReady()) {
         state.user = u;
         renderProfileChip();
         restorePlannerFromCloud(); // multi-device restore (Step 4)
@@ -3355,6 +3355,7 @@ function maskEmail(mail) {
 }
 
 function finishLogin(res, phone, name, level) {
+  if (!phone || !name) throw new Error('server not updated'); // adhoora jawab: kuch bhi save mat karo
   localStorage.setItem('bf_device', JSON.stringify({ phone, token: res.token }));
   state.user = {
     phone, name, level, google: true,
@@ -3442,7 +3443,13 @@ function openRestore() {
   document.getElementById('restore-cancel').style.display = '';
   showAuthScreen('google');
   openModal('modal-login');
-  loadFirebase().catch(() => {});
+  // Google se pehle se signed in ho to seedha number wala box
+  loadFirebase().then(() => fb.instance.authStateReady()).then(() => {
+    if (restoreMode && fb.instance.currentUser) {
+      googleIdUser = fb.instance.currentUser;
+      showAuthScreen('restore');
+    }
+  }).catch(() => {});
 }
 
 function cancelRestore() {
