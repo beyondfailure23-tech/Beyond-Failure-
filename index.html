@@ -147,7 +147,8 @@
 [data-theme*="-"] .q-num-badge { background: var(--a); color: var(--o); box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
 [data-theme*="-"] .level-card.ca::before,
 [data-theme*="-"] .ca .level-arrow { background: var(--a); }
-[data-theme*="-"] .ca .level-arrow { color: var(--o); }
+[data-theme*="-"] .ca .level-arrow,
+[data-theme*="-"] .inter .level-arrow { color: var(--o); }
 [data-theme*="-"] .ca .level-badge { background: var(--inter-bg); color: var(--a); border-color: var(--inter-border); }
 [data-theme*="-"] .login-course-btn.selected-ca { background: var(--a); border-color: var(--a); color: var(--o); }
 [data-theme*="-"] .option-btn.selected { border-color: var(--a); background: var(--inter-bg); color: var(--a); }
@@ -293,24 +294,28 @@ body {
   filter: drop-shadow(0 -3px 10px rgba(13,27,62,0.10));
   transition: --nx 0.38s cubic-bezier(0.34,1.3,0.64,1);
 }
-.nav-bar-bg {
-  position: absolute; inset: 0;
-  background: var(--white);
-  border-radius: 22px 22px 0 0;
-  -webkit-mask: radial-gradient(circle 35px at var(--nx) 0px, transparent 34px, #000 35px);
-          mask: radial-gradient(circle 35px at var(--nx) 0px, transparent 34px, #000 35px);
-}
+.nav-bar-bg { position: absolute; inset: 0; background: var(--white); border-radius: 16px 16px 0 0; }
 .nav-notch {
-  position: absolute; top: -27px;
-  left: calc(var(--nx) - 27px);
-  width: 54px; height: 54px; border-radius: 50%;
-  background: var(--white);
-  border: 3px solid var(--inter);
+  position: absolute; top: -35px; left: calc(var(--nx) - 35px);
+  width: 70px; height: 70px; border-radius: 50%;
+  border: 8px solid var(--white); background: var(--nc, #f44336); color: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 24px; z-index: 3; pointer-events: none;
-  box-shadow: 0 6px 14px rgba(59,130,246,0.30);
-  transition: opacity 0.2s;
+  z-index: 3; pointer-events: none;
+  transition: background-color 0.3s, opacity 0.2s;
 }
+/* curved shoulders that join the circle to the bar */
+.nav-notch::before {
+  content: ''; position: absolute; top: 13px; left: -17px; width: 88px; height: 14px;
+  background:
+    radial-gradient(circle at 0 0, transparent 13.5px, var(--white) 14px) left / 14px 14px no-repeat,
+    radial-gradient(circle at 100% 0, transparent 13.5px, var(--white) 14px) right / 14px 14px no-repeat;
+}
+/* glow */
+.nav-notch::after {
+  content: ''; position: absolute; inset: 6px 0 -6px; border-radius: 50%;
+  background: var(--nc, #f44336); filter: blur(9px); opacity: 0.55; z-index: -1;
+}
+.nav-notch svg { width: 27px; height: 27px; position: relative; }
 .bottom-nav.nav-idle .nav-notch { opacity: 0; }
 .nav-item {
   flex: 1; display: flex; flex-direction: column; align-items: center;
@@ -318,10 +323,37 @@ body {
   position: relative; z-index: 1;
   transition: all 0.2s;
 }
-.nav-icon { font-size: 22px; transition: transform 0.25s ease, opacity 0.2s ease; }
+.nav-icon { height: 26px; color: var(--muted); transition: transform 0.25s ease, opacity 0.2s ease; }
+.nav-icon svg { width: 24px; height: 24px; display: block; }
 .nav-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.3px; }
 .nav-item.active .nav-icon { opacity: 0; transform: translateY(-10px) scale(0.5); }
-.nav-item.active .nav-label { color: var(--inter); font-weight: 800; }
+.nav-item.active .nav-label { color: var(--text); font-weight: 800; }
+
+/* ── GRADIENT BORDER ── */
+@property --ga { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glow-border { --g1: #3B82F6; --g2: #A855F7; position: relative; }
+.glow-border.foundation { --g1: #22C55E; --g2: #06B6D4; }
+.glow-border.inter, .glow-border.intermediate { --g1: #3B82F6; --g2: #8B5CF6; }
+.glow-border.final { --g1: #8B5CF6; --g2: #EC4899; }
+.glow-border.cma { --g1: #14B8A6; --g2: #3B82F6; }
+.glow-border.yt-green { --g1: #22C55E; --g2: #86EFAC; border-color: rgba(34,197,94,0.45); }
+.glow-border.announce-card { --g1: #B45309; --g2: #F59E0B; }
+.glow-border::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ga), transparent 0%, var(--g1) 20%, var(--g2) 35%, transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none; animation: gaSpin 4s linear infinite;
+}
+@keyframes gaSpin { to { --ga: 360deg; } }
+.screen:not(.active) .glow-border::after { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .glow-border:hover::after {
+    animation: none;
+    background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), var(--g1), var(--g2) 45%, transparent 75%);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .glow-border::after { animation: none; } }
 
 /* ── HOME SCREEN ── */
 .home-header-bar {
@@ -2500,21 +2532,21 @@ body {
 
   <div class="bottom-nav" id="bottom-nav">
     <div class="nav-bar-bg"></div>
-    <div class="nav-notch" id="nav-notch">🏠</div>
+    <div class="nav-notch" id="nav-notch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></div>
     <div class="nav-item active" id="nav-home" onclick="goHome()">
-      <span class="nav-icon">🏠</span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></span>
       <span class="nav-label">Home</span>
     </div>
     <div class="nav-item" id="nav-testseries" onclick="openTestSeriesNav()">
-      <span class="nav-icon">📝</span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span>
       <span class="nav-label">Test Series</span>
     </div>
     <div class="nav-item" id="nav-search" onclick="showScreen('search'); updateNav('search'); saveRoute('search'); refreshSearchHint()">
-      <span class="nav-icon">🔍</span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></span>
       <span class="nav-label">Search</span>
     </div>
     <div class="nav-item" id="nav-leaderboard" onclick="openLeaderboardNav()">
-      <span class="nav-icon">🏆</span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4"/><path d="M12 14v4M8 20h8"/></svg></span>
       <span class="nav-label">Leaderboard</span>
     </div>
   </div>
@@ -2533,7 +2565,7 @@ body {
       </div>
       
       <!-- Foundation (ACTIVE) -->
-      <div class="level-card foundation" onclick="openCAFoundationTracker()">
+      <div class="level-card foundation glow-border" onclick="openCAFoundationTracker()">
         <div class="level-icon-wrap">📗</div>
         <div class="level-info">
           <div class="level-badge">Entry Level</div>
@@ -2547,10 +2579,10 @@ body {
       </div>
 
       <!-- Intermediate (ACTIVE) -->
-      <div class="level-card inter" onclick="openCAInterTracker()">
+      <div class="level-card inter glow-border" onclick="openCAInterTracker()">
         <div class="level-icon-wrap">📘</div>
         <div class="level-info">
-          <div class="level-badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">Jan 2027 Attempt</div>
+          <div class="level-badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">May 2027 Attempt</div>
           <div class="level-name">CA Intermediate</div>
           <div class="level-desc">All 6 Papers • 3-Tier Revision • Backlogs • Daily Tracker</div>
           <div class="level-footer">
@@ -2561,7 +2593,7 @@ body {
       </div>
 
       <!-- Final -->
-      <div class="level-card final" onclick="showComingSoon()">
+      <div class="level-card final glow-border" onclick="showComingSoon()">
         <div class="level-icon-wrap">📙</div>
         <div class="level-info">
           <div class="level-badge">Final Stage</div>
@@ -2615,7 +2647,7 @@ body {
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#BFDBFE;">
           <span id="tr-rev-counts">R1: 0 | R2: 0 | R3: 0</span>
-          <span>Attempt: Jan 2027</span>
+          <span>Attempt: May 2027</span>
         </div>
       </div>
 
@@ -4072,8 +4104,10 @@ function renderProfileChip() {
 //  Date change karni ho (ICAI schedule badle) to sirf yahan edit karo.
 // ══════════════════════════════════════════════════
 const EXAM_COUNTDOWNS = {
-  'CA Intermediate': { date: new Date(2027, 0, 2), label: 'CA Inter • Jan 2027 Exam', sub: 'Starts 2 January 2027' },
-  'CA Foundation':   { date: new Date(2027, 0, 3), label: 'CA Foundation • Jan 2027 Exam', sub: 'Starts 3 January 2027' }
+  // date = timer kis din 0 hoga (paper se ek din pehle)
+  'CA Foundation':   { date: new Date(2027, 4, 14), label: 'CA Foundation • May 2027 Exam', sub: 'Starts 15 May 2027' },
+  'CA Intermediate': { date: new Date(2027, 4, 3),  label: 'CA Inter • May 2027 Exam',      sub: 'Starts 4 May 2027' },
+  'CA Final':        { date: new Date(2027, 4, 2),  label: 'CA Final • May 2027 Exam',      sub: 'Starts 3 May 2027' }
 };
 
 function renderExamCountdown() {
@@ -4088,7 +4122,7 @@ function renderExamCountdown() {
   if (days < 0) { box.classList.remove('show'); return; }
 
   document.getElementById('exam-cd-title').textContent = conf.label;
-  document.getElementById('exam-cd-sub').textContent = days === 0 ? 'Exam starts today — All the best! 🎯' : conf.sub;
+  document.getElementById('exam-cd-sub').textContent = days === 0 ? 'Exam starts tomorrow — All the best! 🎯' : conf.sub;
   document.getElementById('exam-cd-num').textContent = days;
   box.classList.add('show');
 }
@@ -4349,7 +4383,7 @@ function renderCourseFolders() {
   const badgeMap = { ca: 'Chartered Accountancy', cma: 'Cost & Management Accountancy' };
 
   let html = `<div class="section-label-tiny">Your Course</div>
-    <div class="level-card ${myCourse}" onclick="goToCourseHub('${myCourse}')">
+    <div class="level-card ${myCourse} glow-border" onclick="goToCourseHub('${myCourse}')">
       <div class="level-icon-wrap" style="overflow:hidden;padding:0;">
         <img src="${COURSE_LOGOS[myCourse]}" alt="${mine.name}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" onerror="this.parentElement.innerHTML='${emojiMap[myCourse] || '📘'}'">
       </div>
@@ -4497,6 +4531,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pageshow', (e) => { if (e.persisted) scheduleVisitCount(); });
 
 const NAV_ORDER = ['nav-home','nav-testseries','nav-search','nav-leaderboard'];
+const NAV_COLORS = ['#f44336', '#ffa117', '#0fb50f', '#b145e9']; // Home, Test Series, Search, Leaderboard
 function updateNav(id) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const navMap = { home:'nav-home', testseries:'nav-testseries', search:'nav-search', leaderboard:'nav-leaderboard' };
@@ -4508,7 +4543,8 @@ function updateNav(id) {
     const idx = NAV_ORDER.indexOf(el.id);
     bar.style.setProperty('--nx', (idx * 25 + 12.5) + '%');
     bar.classList.remove('nav-idle');
-    notch.textContent = el.querySelector('.nav-icon').textContent;
+    notch.innerHTML = el.querySelector('.nav-icon').innerHTML;
+    bar.style.setProperty('--nc', NAV_COLORS[idx]);
   } else {
     bar.style.setProperty('--nx', '-100px');
     bar.classList.add('nav-idle');
@@ -4540,7 +4576,7 @@ function bigLevelCardHTML(course, levelKey, notes) {
   const tierClass = conf.color;
   const img = LEVEL_IMAGES[course][levelKey];
   const count = courseLevelNoteCount(notes, course, levelKey);
-  return `<div class="level-card ${tierClass}" onclick="goToLevel('${course}','${levelKey}')">
+  return `<div class="level-card ${tierClass} glow-border" onclick="goToLevel('${course}','${levelKey}')">
     <div class="level-icon-wrap" style="overflow:hidden;padding:0;">
       <img src="${img}" alt="${conf.name}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" onerror="this.parentElement.innerHTML='${LEVEL_FALLBACK_EMOJI[levelKey]}'">
     </div>
@@ -4581,7 +4617,7 @@ async function goToCourseHub(course) {
     { key: 'masterresources', emoji: '📦', label: 'Master Resources', sub: 'General notes, modules, resources', count: notes.filter(n => n.level === mrKey).length, action: `goToMasterResources('${course}')` },
     { key: 'testseries', emoji: '🏆', label: 'Test Series', sub: 'PYQ, RTP, MTP & MCQ Tests', count: notes.filter(n => n.level === tsKey).length, action: `goToTestSeries('${course}')` }
   ];
-  html += extras.map(it => `<div class="subject-card" onclick="${it.action}">
+  html += extras.map(it => `<div class="subject-card glow-border ${course}" onclick="${it.action}">
       <div class="sub-num" style="background:${color}22;color:${color}">${it.emoji}</div>
       <div class="sub-info">
         <div class="sub-name">${it.label}</div>
@@ -4604,7 +4640,8 @@ function subjectCardHTML(name, dataLevel, badgeLabel, color, notes) {
   const clickAction = isMCQ ? `goToMCQSubjects('${dataLevel}')`
     : isBundle ? `goToStudyBundle('${dataLevel}')`
     : `goToNotes('${dataLevel}', '${safeName}')`;
-  return `<div class="subject-card" onclick="${clickAction}">
+  const tier = dataLevel.includes('foundation') ? 'foundation' : dataLevel.includes('inter') ? 'inter' : 'final';
+  return `<div class="subject-card glow-border ${tier}" onclick="${clickAction}">
       <div class="sub-num" style="background:${color}22;color:${color}">${badgeLabel}</div>
       <div class="sub-info">
         <div class="sub-name">${name}</div>
@@ -4767,7 +4804,7 @@ async function goToSBTestSubjects(levelKey) {
   });
 
   const subjectsHTML = withAvailability.map((s, i) => `
-    <div class="subject-card" onclick="${s.available ? `goToSBTestSubjectDetail('${levelKey}','${escHtml(s.name)}')` : 'showComingSoon()'}" style="${s.available ? '' : 'opacity:0.55;'}">
+    <div class="subject-card glow-border ${levelKey}" onclick="${s.available ? `goToSBTestSubjectDetail('${levelKey}','${escHtml(s.name)}')` : 'showComingSoon()'}" style="${s.available ? '' : 'opacity:0.55;'}">
       <div class="sub-num" style="background:${color}22;color:${color}">${i + 1}</div>
       <div class="sub-info">
         <div class="sub-name">${s.name}</div>
@@ -4785,7 +4822,7 @@ async function goToSBTestSubjects(levelKey) {
     <div style="margin:20px 0 8px;padding:6px 4px;display:flex;align-items:center;gap:8px;">
       <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:4px 14px;font-size:12px;font-weight:700;color:#B45309;">🗂️ Attempt-wise Papers</div>
     </div>` + PAPER_TYPES.map(p => `
-    <div class="subject-card" onclick="goToTestPapers('${levelKey}','${p.key}')">
+    <div class="subject-card glow-border ${levelKey}" onclick="goToTestPapers('${levelKey}','${p.key}')">
       <div class="sub-num" style="background:${color}22;color:${color}">${p.emoji}</div>
       <div class="sub-info">
         <div class="sub-name">${p.name}</div>
@@ -4905,7 +4942,7 @@ async function goToTestSeries(course) {
       { key: 'final', name: 'CA Final', color: '#8B5CF6', action: `showComingSoon()` }
     ];
     html += segs.map(s => `
-      <div class="subject-card" onclick="${s.action}">
+      <div class="subject-card glow-border ${s.key}" onclick="${s.action}">
         <div class="sub-num" style="background:${s.color}22;color:${s.color}">🏆</div>
         <div class="sub-info">
           <div class="sub-name">${s.name}</div>
@@ -4961,7 +4998,7 @@ function goToAnnouncementsList() {
     return;
   }
   content.innerHTML = announcements.map((a, i) => `
-    <div class="announce-card" style="margin-bottom:12px;min-width:auto;" onclick="openAnnouncement(${i})">
+    <div class="announce-card glow-border" style="margin-bottom:12px;min-width:auto;" onclick="openAnnouncement(${i})">
       <div class="announce-tag">📢 Announcement</div>
       <div class="announce-title">${escHtml(a.text)}</div>
       <div class="announce-read">Tap to read more →</div>
@@ -6711,7 +6748,7 @@ function renderAnnouncements() {
   const slider = document.getElementById('announce-slider');
   const dots = document.getElementById('announce-dots');
   slider.innerHTML = announcements.map((a, i) => `
-    <div class="announce-card" onclick="openAnnouncement(${i})">
+    <div class="announce-card glow-border" onclick="openAnnouncement(${i})">
       <div class="announce-tag">📢 Announcement</div>
       <div class="announce-title">${escHtml(a.text)}</div>
       <div class="announce-read">Tap to read more →</div>
@@ -7186,7 +7223,7 @@ async function fetchYouTubeVideos() {
     const homeCardWrap = document.getElementById('yt-home-card-wrap');
     if (featured) {
       homeCardWrap.innerHTML = `
-      <div class="yt-home-card" onclick="window.open('https://www.youtube.com/watch?v=${featured.video_id}','_blank')">
+      <div class="yt-home-card glow-border yt-green" onclick="window.open('https://www.youtube.com/watch?v=${featured.video_id}','_blank')">
         <img class="yt-home-thumb" src="https://img.youtube.com/vi/${featured.video_id}/hqdefault.jpg" alt="">
         <div class="yt-home-info">
           <div class="yt-home-tag">▶ NEW ON YOUTUBE</div>
@@ -9324,6 +9361,16 @@ function spTogglePrivacy() {
     .catch(() => { p.hideScores = !next; if (sw) sw.classList.toggle('on', !next); toast('Could not save. Please try again.', 'error'); });
 }
 </script>
-  <script src="utilities.js"></script>
+  <script src="utilities.js">
+// Gradient border: laptop par glow cursor ke saath chalti hai
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const card = e.target.closest && e.target.closest('.glow-border');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+</script>
 </body>
 </html>
